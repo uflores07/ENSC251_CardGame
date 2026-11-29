@@ -11,6 +11,7 @@
 #include "TwentyOnePlusThree.h"
 // The central game controller that owns all entities and orchestrates the flow of the game.
 class Table {
+friend class ConsoleUI;
 public:
     Table();
     ~Table();
