@@ -18,6 +18,9 @@ public:
 
     // Safely prompts the user for an integer within a specific range, reprompting on bad input
     int promptForInt(std::string prompt, int min, int max);
+
+    // Safely prompts the user for a decimal dollar amount within a specific range, reprompting on bad input
+    double promptForDouble(std::string prompt, double min, double max);
     
     // Safely prompts the user for a text string (e.g., player names)
     std::string promptForString(std::string prompt);
