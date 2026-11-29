@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <stdexcept>
 
@@ -103,6 +104,45 @@ int ConsoleUI::promptForInt(string prompt, int min, int max) {
                 cout << "Please enter a whole number only." << endl;
             } else if (value < min || value > max) {
                 cout << "Please enter a number from " << min << " to " << max << "." << endl;
+            } else {
+                return value;
+            }
+        } catch (const invalid_argument&) {
+            cout << "That is not a number. Try again." << endl;
+        } catch (const out_of_range&) {
+            cout << "That number is too large. Try again." << endl;
+        }
+    }
+}
+
+double ConsoleUI::promptForDouble(string prompt, double min, double max) {
+    if (max < min) {
+        max = min;
+    }
+
+    while (true) {
+        cout << prompt << " ";
+        string line = readLine();
+
+        if (!line.empty() && line[0] == '$') {
+            line.erase(0, 1);
+        }
+
+        try {
+            size_t used = 0;
+            double value = stod(line, &used);
+
+            size_t dotPos = line.find('.');
+            bool tooManyDecimals = (dotPos != string::npos && line.size() - dotPos - 1 > 2);
+
+            if (used != line.size() || !isfinite(value)) {
+                cout << "Please enter a valid dollar amount." << endl;
+            } else if (tooManyDecimals) {
+                cout << "Please enter at most 2 decimal places (cents)." << endl;
+            } else if (value < min - 1e-9 || value > max + 1e-9) {
+                cout << "Please enter an amount from "
+                     << formatMoney(llround(min * 100.0)) << " to "
+                     << formatMoney(llround(max * 100.0)) << "." << endl;
             } else {
                 return value;
             }

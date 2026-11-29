@@ -104,7 +104,7 @@ void Table::assignSeats() {
         bool picking = true;
 
         while (occupiedCount < maxOccupied && picking) {
-            int seatNum = ui.promptForInt(player.getName() + ", choose an open seat (1-6):", 1, 6);
+            int seatNum = ui.promptForInt(player.getName() + ", choose an open seat", 1, 6);
             if (seats[seatNum - 1].isOccupied()) {
                 ui.displayMessage("Seat " + std::to_string(seatNum) + " is already taken. Try again.");
                 continue;
@@ -115,7 +115,9 @@ void Table::assignSeats() {
             ++occupiedCount;
 
             int nextSeatCount = static_cast<int>(player.getSeats().size()) + 1;
-            bool canAffordMore = player.getBankroll()->canAfford(Rules::MIN_BET * nextSeatCount);
+            bool canAffordMore = player.getBankroll()->canAfford(
+                static_cast<int>(dollarsToCents(Rules::MIN_BET) * nextSeatCount)
+            );
             picking = (occupiedCount < maxOccupied && canAffordMore) &&
                       ui.promptForYesNo(player.getName() + ", would you like another seat?");
         }
@@ -123,7 +125,9 @@ void Table::assignSeats() {
 }
 
 void Table::takeBets() {
-    const double minDollars = Rules::MIN_BET / 100.0;
+    const double minDollars = Rules::MIN_BET;
+    const int minBetCents = static_cast<int>(dollarsToCents(Rules::MIN_BET));
+    const int maxBetCents = static_cast<int>(dollarsToCents(Rules::MAX_BET));
 
     for (size_t i = 0; i < seats.size(); ++i) {
         Seat& seat = seats[i];
@@ -141,9 +145,9 @@ void Table::takeBets() {
                 ++remainingSeats;
             }
         }
-        long long reserved = static_cast<long long>(remainingSeats) * Rules::MIN_BET;
+        long long reserved = static_cast<long long>(remainingSeats) * minBetCents;
 
-        double maxMainDollars = std::min(static_cast<long long>(Rules::MAX_BET),
+        double maxMainDollars = std::min(static_cast<long long>(maxBetCents),
                                          br->getBalanceCents() - reserved) / 100.0;
         long long mainBet = dollarsToCents(ui.promptForDouble(
             p->getName() + " (Seat " + std::to_string(i + 1) + ") enter main bet (" +
@@ -154,7 +158,7 @@ void Table::takeBets() {
         br->deduct(static_cast<int>(mainBet));
         seat.addHand(Hand(mainBet));
 
-        double maxSideDollars = std::min(static_cast<long long>(Rules::MAX_BET),
+        double maxSideDollars = std::min(static_cast<long long>(maxBetCents),
                                          br->getBalanceCents() - reserved) / 100.0;
         if (maxSideDollars >= minDollars &&
             ui.promptForYesNo(p->getName() + ", place a Perfect Pairs side bet?")) {
@@ -164,13 +168,13 @@ void Table::takeBets() {
                 minDollars,
                 maxSideDollars
             ));
-            SideBet* sb = new PerfectPairs(Rules::MIN_BET, Rules::MAX_BET);
+            SideBet* sb = new PerfectPairs(minBetCents, maxBetCents);
             sb->placeBet(static_cast<int>(wager));
             br->deduct(static_cast<int>(wager));
             seat.addSideBet(sb);
         }
 
-        maxSideDollars = std::min(static_cast<long long>(Rules::MAX_BET),
+        maxSideDollars = std::min(static_cast<long long>(maxBetCents),
                                   br->getBalanceCents() - reserved) / 100.0;
         if (maxSideDollars >= minDollars &&
             ui.promptForYesNo(p->getName() + ", place a 21+3 side bet?")) {
@@ -180,7 +184,7 @@ void Table::takeBets() {
                 minDollars,
                 maxSideDollars
             ));
-            SideBet* sb = new TwentyOnePlusThree(Rules::MIN_BET, Rules::MAX_BET);
+            SideBet* sb = new TwentyOnePlusThree(minBetCents, maxBetCents);
             sb->placeBet(static_cast<int>(wager));
             br->deduct(static_cast<int>(wager));
             seat.addSideBet(sb);
@@ -418,8 +422,9 @@ void Table::settleMainBets() {
 }
 
 void Table::removeBrokePlayers() {
+    int minBetCents = static_cast<int>(dollarsToCents(Rules::MIN_BET));
     for (auto it = players.begin(); it != players.end(); ) {
-        if (!it->getBankroll()->canAfford(Rules::MIN_BET)) {
+        if (!it->getBankroll()->canAfford(minBetCents)) {
             ui.displayMessage(it->getName() + " is out of funds and leaves the table.");
             it = players.erase(it);
         } else {
