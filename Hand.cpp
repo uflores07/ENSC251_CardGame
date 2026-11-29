@@ -7,6 +7,8 @@
  */
  
 #include "Hand.h"
+
+using namespace std;
  
 
 // Creates an empty hand with the given starting bet. All flags start false
@@ -168,6 +170,6 @@ bool Hand::canDouble() const {
  
 
 // Returns a copy of the cards in the hand, for display and checks
-std::vector<Card> Hand::getCards() const {
+vector<Card> Hand::getCards() const {
     return cards;
 }

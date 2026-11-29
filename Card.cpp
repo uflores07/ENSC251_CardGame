@@ -4,7 +4,7 @@
  */
  
 #include "Card.h"
- 
+using namespace std;
 
 // Creates a card with the given rank and suit
 Card::Card(Rank r, Suit s) : rank(r), suit(s) {}
@@ -28,8 +28,8 @@ int Card::getValue() const {
 
 // Returns short text for the console: the rank followed by the suit letter
 // Examples: "KH" for King of Hearts, "10S" for Ten of Spades, "AD" for Ace of Diamonds
-std::string Card::toString() const {
-    std::string text;
+string Card::toString() const {
+    string text;
  
     // Rank part: a letter for Ace and face cards, the number for 2-10
     switch (rank) {
