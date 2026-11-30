@@ -8,21 +8,23 @@
 #include <sstream>
 #include <string>
 
+using namespace std;
+
 namespace {
 
 // Formats a decimal dollar amount (e.g., 25.0 or 12.5) as "$25.00" or "$12.50".
-std::string formatMoney(double dollars) {
-    std::ostringstream oss;
+string formatMoney(double dollars) {
+    ostringstream oss;
     if (dollars < 0.0) {
         oss << '-';
         dollars = -dollars;
     }
-    oss << '$' << std::fixed << std::setprecision(2) << dollars;
+    oss << '$' << fixed << setprecision(2) << dollars;
     return oss.str();
 }
 
 long long dollarsToCents(double dollars) {
-    return std::llround(dollars * 100.0);
+    return llround(dollars * 100.0);
 }
 
 void deleteSideBets(Seat& seat) {
@@ -33,7 +35,7 @@ void deleteSideBets(Seat& seat) {
 
 } // namespace
 
-Table::Table() : shoe(Rules::NUM_DECKS, std::random_device{}()) {
+Table::Table() : shoe(Rules::NUM_DECKS, random_device{}()) {
     for (int i = 1; i <= 6; ++i) {
         seats.push_back(Seat(i));
     }
@@ -90,7 +92,7 @@ void Table::runGame() {
 void Table::initializeGame() {
     int numPlayers = ui.promptForInt("How many players?", 1, 6);
     for (int i = 1; i <= numPlayers; ++i) {
-        players.push_back(Player(ui.promptForString("Enter name for Player " + std::to_string(i) + ":")));
+        players.push_back(Player(ui.promptForString("Enter name for Player " + to_string(i) + ":")));
     }
     ui.displayBankrolls(players);
 }
@@ -106,7 +108,7 @@ void Table::assignSeats() {
         while (occupiedCount < maxOccupied && picking) {
             int seatNum = ui.promptForInt(player.getName() + ", choose an open seat", 1, 6);
             if (seats[seatNum - 1].isOccupied()) {
-                ui.displayMessage("Seat " + std::to_string(seatNum) + " is already taken. Try again.");
+                ui.displayMessage("Seat " + to_string(seatNum) + " is already taken. Try again.");
                 continue;
             }
 
@@ -147,10 +149,10 @@ void Table::takeBets() {
         }
         long long reserved = static_cast<long long>(remainingSeats) * minBetCents;
 
-        double maxMainDollars = std::min(static_cast<long long>(maxBetCents),
-                                         br->getBalanceCents() - reserved) / 100.0;
+        double maxMainDollars = min(static_cast<long long>(maxBetCents),
+                                    br->getBalanceCents() - reserved) / 100.0;
         long long mainBet = dollarsToCents(ui.promptForDouble(
-            p->getName() + " (Seat " + std::to_string(i + 1) + ") enter main bet (" +
+            p->getName() + " (Seat " + to_string(i + 1) + ") enter main bet (" +
             formatMoney(minDollars) + " - " + formatMoney(maxMainDollars) + "):",
             minDollars,
             maxMainDollars
@@ -158,8 +160,8 @@ void Table::takeBets() {
         br->deduct(static_cast<int>(mainBet));
         seat.addHand(Hand(mainBet));
 
-        double maxSideDollars = std::min(static_cast<long long>(maxBetCents),
-                                         br->getBalanceCents() - reserved) / 100.0;
+        double maxSideDollars = min(static_cast<long long>(maxBetCents),
+                                    br->getBalanceCents() - reserved) / 100.0;
         if (maxSideDollars >= minDollars &&
             ui.promptForYesNo(p->getName() + ", place a Perfect Pairs side bet?")) {
             long long wager = dollarsToCents(ui.promptForDouble(
@@ -174,8 +176,8 @@ void Table::takeBets() {
             seat.addSideBet(sb);
         }
 
-        maxSideDollars = std::min(static_cast<long long>(maxBetCents),
-                                  br->getBalanceCents() - reserved) / 100.0;
+        maxSideDollars = min(static_cast<long long>(maxBetCents),
+                             br->getBalanceCents() - reserved) / 100.0;
         if (maxSideDollars >= minDollars &&
             ui.promptForYesNo(p->getName() + ", place a 21+3 side bet?")) {
             long long wager = dollarsToCents(ui.promptForDouble(
@@ -213,7 +215,7 @@ void Table::settleSideBets() {
         if (!seat.isOccupied()) {
             continue;
         }
-        std::vector<Card> cards = seat.getHand(0).getCards();
+        vector<Card> cards = seat.getHand(0).getCards();
         if (cards.size() < 2) {
             continue;
         }
@@ -243,7 +245,7 @@ void Table::handleInsurance() {
             Player* p = seat.getPlayer();
             Bankroll* br = p->getBankroll();
             long long halfBet = seat.getHand(0).getBet() / 2;
-            double maxInsDollars = std::min(halfBet, static_cast<long long>(br->getBalanceCents())) / 100.0;
+            double maxInsDollars = min(halfBet, static_cast<long long>(br->getBalanceCents())) / 100.0;
 
             if (maxInsDollars >= 0.01 &&
                 ui.promptForYesNo(p->getName() + ", buy insurance (up to " + formatMoney(maxInsDollars) + ")?")) {
@@ -330,7 +332,7 @@ void Table::playSeats() {
                     }
                     hand.setFinished(true);
                 } else if (move == 4 && canSplit) { // Split
-                    std::vector<Card> splitCards = hand.getCards();
+                    vector<Card> splitCards = hand.getCards();
                     bool splittingAces = (splitCards.size() == 2 &&
                                           splitCards[0].getValue() == 11 &&
                                           splitCards[1].getValue() == 11);
