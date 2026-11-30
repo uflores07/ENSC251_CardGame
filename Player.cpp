@@ -26,3 +26,18 @@ Bankroll* Player::getBankroll()
 } 
 
 // Adds a seat to the players active seats
+void Player::addSeat(int seatNumber)
+{
+    activeSeats.push_back(seatNumber);
+}
+
+// Clear all active seats
+void Player::clearSeats()
+{
+    activeSeats.clear();
+}
+
+vector<int> Player::getSeats() const
+{
+    return activeSeats;
+}
