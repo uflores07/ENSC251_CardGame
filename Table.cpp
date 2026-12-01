@@ -113,7 +113,6 @@ void Table::assignSeats() {
             }
 
             seats[seatNum - 1].assignPlayer(&player);
-            player.addSeat(seatNum);
             ++occupiedCount;
 
             int nextSeatCount = static_cast<int>(player.getSeats().size()) + 1;
@@ -339,7 +338,7 @@ void Table::playSeats() {
 
                     br->deduct(hand.getBet());
                     seat.splitHand(h);
-                    int newHandIdx = seat.getNumHands() - 1;
+                    int newHandIdx = h + 1; // splitHand() inserts the new hand right after hand h
                     seat.getHand(h).addCard(shoe.dealCard());
                     seat.getHand(newHandIdx).addCard(shoe.dealCard());
 

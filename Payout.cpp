@@ -9,10 +9,10 @@ Payout::Result Payout::determineResult(const Hand &playerHand, const Hand &deale
     if(playerHand.isBlackjack() && dealerHand.isBlackjack())
         return PUSH;
 
-    if(dealerHand.isBust())
-        return WIN;
-    
     if(playerHand.isBlackjack())
+        return BLACKJACK; // pays 3:2
+    
+    if(dealerHand.isBust())
         return WIN;
 
     if (dealerHand.isBlackjack())
